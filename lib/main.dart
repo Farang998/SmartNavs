@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'slam_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -13,8 +14,52 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'Dead Reckoning',
-      home: DRPage(),
+      title: 'Smart Navigation',
+      home: MainNavigationPage(),
+    );
+  }
+}
+
+class MainNavigationPage extends StatefulWidget {
+  const MainNavigationPage({super.key});
+
+  @override
+  State<MainNavigationPage> createState() => _MainNavigationPageState();
+}
+
+class _MainNavigationPageState extends State<MainNavigationPage> {
+  int _currentIndex = 0;
+
+  final List<Widget> _pages = [
+    const DRPage(),
+    const SLAMPage(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _pages,
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.navigation),
+            label: 'Dead Reckoning',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.camera_alt),
+            label: 'SLAM',
+          ),
+        ],
+      ),
     );
   }
 }
@@ -50,8 +95,10 @@ class _DRPageState extends State<DRPage> {
     super.initState();
 
     _accelSub = userAccelerometerEvents.listen((UserAccelerometerEvent event) {
+      // Portrait orientation (phone held vertically, screen facing user)
+      // When vertical: x = left/right, z = forward/back (into screen)
       _rawAx = event.x;
-      _rawAy = event.y;
+      _rawAy = event.z;
     });
 
     _gyroSub = gyroscopeEvents.listen((GyroscopeEvent event) {
@@ -66,8 +113,8 @@ class _DRPageState extends State<DRPage> {
     _ay = _ay + _smoothing * (_rawAy - _ay);
     _gz = _gz + _smoothing * (_rawGz - _gz);
 
-    const double accelThreshold = 0.1;
-    const double gyroThreshold = 0.1;
+    const double accelThreshold = 0.3;
+    const double gyroThreshold = 0.05;
 
     bool isStill = (_ax.abs() < accelThreshold &&
         _ay.abs() < accelThreshold && _gz.abs() < gyroThreshold);
@@ -89,6 +136,10 @@ class _DRPageState extends State<DRPage> {
     
     _vx += _worldAx * _dt;
     _vy += _worldAy * _dt;
+    
+    // Apply velocity decay to prevent drift
+    _vx *= 0.95;
+    _vy *= 0.95;
 
     _px += _vx * _dt;
     _py += _vy * _dt;
