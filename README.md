@@ -2,15 +2,16 @@
 
 A new Flutter project.
 
-## Getting Started
+First clone this repo to your local machine and install flutter and Android studio.
 
-This project is a starting point for a Flutter application.
+## Commands to be executed
 
-A few resources to get you started if this is your first Flutter project:
+flutter doctor
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+flutter clean 
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+flutter pub get
+
+flutter run
+
+
